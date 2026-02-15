@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NEON ARCADE - Player One Ready</title>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --neon-pink: #ff006e;
+            --neon-cyan: #00f5ff;
+            --neon-yellow: #ffbe0b;
+            --neon-green: #39ff14;
+            --neon-purple: #bf00ff;
+            --dark-bg: #0a0a0f;
+            --darker-bg: #05050a;
+            --grid-color: rgba(0, 245, 255, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'VT323', monospace;
+            background: var(--dark-bg);
+            color: var(--neon-cyan);
+            overflow-x: hidden;
+            min-height: 100vh;
+            position: relative;
+        }
+
+        /* Animated Grid Background */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(var(--grid-color) 1px, transparent 1px),
+                linear-gradient(90deg, var(--grid-color) 1px, transparent 1px);
+            background-size: 50px 50px;
+            background-position: 0 0, 0 0;
+            animation: gridMove 20s linear infinite;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        @keyframes gridMove {
+            0% { transform: perspective(500px) rotateX(60deg) translateY(0); }
+            100% { transform: perspective(500px) rotateX(60deg) translateY(50px); }
+        }
+
+        /* Scanlines Effect */
+        body::after {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: repeating-linear-gradient(
+                0deg,
+                rgba(0, 0, 0, 0.15) 0px,
+                rgba(0, 0, 0, 0.15) 1px,
+                transparent 1px,
+                transparent 2px
+            );
+            pointer-events: none;
+            z-index: 999;
+            animation: scanline 8s linear infinite;
+        }
+
+        @keyframes scanline {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(10px); }
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        /* Glowing Title */
+        .arcade-title {
+            font-family: 'Press Start 2P', cursive;
+            font-size: clamp(2rem, 8vw, 4rem);
+            text-align: center;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            letter-spacing: 4px;
+            animation: titleGlow 2s ease-in-out infinite alternate, float 3s ease-in-out infinite;
+            text-shadow: 
+                0 0 10px var(--neon-cyan),
+                0 0 20px var(--neon-cyan),
+                0 0 30px var(--neon-cyan),
+                0 0 40px var(--neon-pink),
+                0 0 70px var(--neon-pink),
+                0 0 80px var(--neon-pink);
+        }
+
+        @keyframes titleGlow {
+            from {
+                text-shadow: 
+                    0 0 10px var(--neon-cyan),
+                    0 0 20px var(--neon-cyan),
+                    0 0 30px var(--neon-cyan),
+                    0 0 40px var(--neon-pink),
+                    0 0 70px var(--neon-pink);
+            }
+            to {
+                text-shadow: 
+                    0 0 20px var(--neon-cyan),
+                    0 0 30px var(--neon-pink),
+                    0 0 40px var(--neon-pink),
+                    0 0 50px var(--neon-yellow),
+                    0 0 80px var(--neon-yellow),
+                    0 0 100px var(--neon-yellow);
+            }
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .subtitle {
+            font-size: 1.5rem;
+            text-align: center;
+            color: var(--neon-yellow);
+            margin-bottom: 60px;
+            text-shadow: 0 0 10px var(--neon-yellow);
+            animation: blink 1.5s infinite;
+        }
+
+        @keyframes blink {
+            0%, 49%, 100% { opacity: 1; }
+            50%, 99% { opacity: 0.3; }
+        }
+
+        /* Game Grid */
+        .games-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-top: 40px;
+        }
+
+        /* Game Cards */
+        .game-card {
+            background: linear-gradient(135deg, var(--darker-bg) 0%, var(--dark-bg) 100%);
+            border: 3px solid var(--neon-cyan);
+            border-radius: 10px;
+            padding: 30px;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            text-decoration: none;
+            display: block;
+            box-shadow: 0 0 20px rgba(0, 245, 255, 0.3);
+        }
+
+        .game-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(
+                45deg,
+                transparent 30%,
+                rgba(255, 0, 110, 0.1) 50%,
+                transparent 70%
+            );
+            transform: rotate(45deg);
+            transition: all 0.6s ease;
+        }
+
+        .game-card:hover {
+            transform: translateY(-10px) scale(1.05);
+            border-color: var(--neon-pink);
+            box-shadow: 
+                0 0 30px rgba(255, 0, 110, 0.6),
+                0 0 60px rgba(0, 245, 255, 0.4);
+        }
+
+        .game-card:hover::before {
+            left: 100%;
+        }
+
+        .game-card:nth-child(2) {
+            border-color: var(--neon-pink);
+            box-shadow: 0 0 20px rgba(255, 0, 110, 0.3);
+        }
+
+        .game-card:nth-child(2):hover {
+            border-color: var(--neon-yellow);
+            box-shadow: 
+                0 0 30px rgba(255, 190, 11, 0.6),
+                0 0 60px rgba(255, 0, 110, 0.4);
+        }
+
+        .game-card:nth-child(3) {
+            border-color: var(--neon-green);
+            box-shadow: 0 0 20px rgba(57, 255, 20, 0.3);
+        }
+
+        .game-card:nth-child(3):hover {
+            border-color: var(--neon-purple);
+            box-shadow: 
+                0 0 30px rgba(191, 0, 255, 0.6),
+                0 0 60px rgba(57, 255, 20, 0.4);
+        }
+
+        .game-icon {
+            font-size: 4rem;
+            text-align: center;
+            margin-bottom: 20px;
+            animation: iconPulse 2s ease-in-out infinite;
+        }
+
+        @keyframes iconPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .game-card h2 {
+            font-family: 'Press Start 2P', cursive;
+            font-size: 1.3rem;
+            color: var(--neon-cyan);
+            margin-bottom: 15px;
+            text-shadow: 0 0 10px currentColor;
+            position: relative;
+            z-index: 1;
+        }
+
+        .game-card:nth-child(2) h2 {
+            color: var(--neon-pink);
+        }
+
+        .game-card:nth-child(3) h2 {
+            color: var(--neon-green);
+        }
+
+        .game-card p {
+            font-size: 1.2rem;
+            line-height: 1.6;
+            color: rgba(255, 255, 255, 0.8);
+            position: relative;
+            z-index: 1;
+        }
+
+        .game-card .play-btn {
+            margin-top: 20px;
+            padding: 12px 24px;
+            background: var(--neon-cyan);
+            color: var(--dark-bg);
+            font-family: 'Press Start 2P', cursive;
+            font-size: 0.8rem;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            box-shadow: 0 0 20px var(--neon-cyan);
+            position: relative;
+            z-index: 1;
+        }
+
+        .game-card:nth-child(2) .play-btn {
+            background: var(--neon-pink);
+            box-shadow: 0 0 20px var(--neon-pink);
+        }
+
+        .game-card:nth-child(3) .play-btn {
+            background: var(--neon-green);
+            box-shadow: 0 0 20px var(--neon-green);
+        }
+
+        .game-card:hover .play-btn {
+            transform: scale(1.1);
+            box-shadow: 0 0 40px currentColor;
+        }
+
+        /* Stats Counter */
+        .stats {
+            text-align: center;
+            margin-top: 60px;
+            padding: 30px;
+            background: rgba(0, 245, 255, 0.05);
+            border: 2px solid var(--neon-cyan);
+            border-radius: 10px;
+            font-size: 1.3rem;
+        }
+
+        .stats span {
+            color: var(--neon-yellow);
+            font-family: 'Press Start 2P', cursive;
+            text-shadow: 0 0 10px var(--neon-yellow);
+        }
+
+        /* Floating particles */
+        .particle {
+            position: fixed;
+            width: 3px;
+            height: 3px;
+            background: var(--neon-cyan);
+            border-radius: 50%;
+            pointer-events: none;
+            animation: float-particle 10s linear infinite;
+            box-shadow: 0 0 10px var(--neon-cyan);
+        }
+
+        @keyframes float-particle {
+            0% {
+                transform: translateY(100vh) translateX(0) scale(0);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            90% {
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-100px) translateX(100px) scale(1);
+                opacity: 0;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .arcade-title {
+                font-size: 2rem;
+                letter-spacing: 2px;
+            }
+            
+            .games-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1 class="arcade-title">🕹️ NEON ARCADE</h1>
+        <div class="subtitle">► INSERT COIN TO CONTINUE ◄</div>
+
+        <div class="games-grid">
+            <a href="snake.html" class="game-card">
+                <div class="game-icon">🐍</div>
+                <h2>SNAKE RUSH</h2>
+                <p>Classic snake game with a neon twist. Eat, grow, don't crash. Simple rules, addictive gameplay!</p>
+                <button class="play-btn">▶ Play Now</button>
+            </a>
+
+            <a href="memory.html" class="game-card">
+                <div class="game-icon">🧠</div>
+                <h2>MEMORY MATRIX</h2>
+                <p>Match the neon cards and test your memory. How fast can you clear the board?</p>
+                <button class="play-btn">▶ Play Now</button>
+            </a>
+
+            <a href="typing.html" class="game-card">
+                <div class="game-icon">⌨️</div>
+                <h2>TYPE FIGHTER</h2>
+                <p>Race against the clock! Type the words before time runs out. Speed and accuracy matter!</p>
+                <button class="play-btn">▶ Play Now</button>
+            </a>
+        </div>
+
+        <div class="stats">
+            <p>ARCADE STATUS: <span>ONLINE</span></p>
+            <p>GAMES LOADED: <span>3</span></p>
+            <p>HIGH SCORES: <span>WAITING FOR YOU</span></p>
+        </div>
+    </div>
+
+    <script>
+        // Create floating particles
+        function createParticle() {
+            const particle = document.createElement('div');
+            particle.className = 'particle';
+            particle.style.left = Math.random() * 100 + '%';
+            particle.style.animationDuration = (Math.random() * 5 + 5) + 's';
+            particle.style.animationDelay = Math.random() * 5 + 's';
+            
+            const colors = ['var(--neon-cyan)', 'var(--neon-pink)', 'var(--neon-yellow)', 'var(--neon-green)'];
+            const color = colors[Math.floor(Math.random() * colors.length)];
+            particle.style.background = color;
+            particle.style.boxShadow = `0 0 10px ${color}`;
+            
+            document.body.appendChild(particle);
+            
+            setTimeout(() => particle.remove(), 10000);
+        }
+
+        // Generate particles periodically
+        setInterval(createParticle, 500);
+
+        // Add sound effects on hover (optional - using Web Audio API for retro beeps)
+        const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        
+        function playBeep(frequency, duration) {
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            oscillator.frequency.value = frequency;
+            oscillator.type = 'square';
+            
+            gainNode.gain.setValueAtTime(0.1, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + duration);
+            
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + duration);
+        }
+
+        // Add hover sound effects to game cards
+        document.querySelectorAll('.game-card').forEach((card, index) => {
+            card.addEventListener('mouseenter', () => {
+                playBeep(400 + (index * 100), 0.1);
+            });
+            
+            card.addEventListener('click', (e) => {
+                playBeep(600, 0.05);
+                setTimeout(() => playBeep(800, 0.1), 50);
+            });
+        });
+
+        // Animate stats on load
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                document.querySelector('.stats').style.animation = 'float 2s ease-in-out infinite';
+            }, 500);
+        });
+    </script>
+</body>
+</html>
